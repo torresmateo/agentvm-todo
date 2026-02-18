@@ -22,7 +22,7 @@ app.get("/", (_req, res) => {
     ? todos
         .map(
           (t) =>
-            `<li>${t.done ? "&#9745;" : "&#9744;"} <strong>${t.title}</strong> <small>(#${t.id})</small></li>`
+            `<li>${t.done ? "&#9745;" : "&#9744;"} <strong>${t.title}</strong> <small>(#${t.id})</small> <button onclick="deleteTodo(${t.id})">Delete</button></li>`
         )
         .join("")
     : "<li>No todos yet. POST /todos to add one.</li>";
@@ -35,6 +35,12 @@ app.get("/", (_req, res) => {
   <p>Served by agent: <strong>${AGENT_ID}</strong></p>
   <h2>Todos</h2>
   <ul>${todoHtml}</ul>
+  <script>
+    function deleteTodo(id) {
+      fetch('/todos/' + id, { method: 'DELETE' })
+        .then(function(r) { if (r.ok) location.reload(); });
+    }
+  </script>
 </body>
 </html>`);
 });
@@ -67,6 +73,16 @@ app.patch("/todos/:id", (req, res) => {
   if (req.body.title !== undefined) todo.title = req.body.title;
   if (req.body.done !== undefined) todo.done = req.body.done;
   res.json(todo);
+});
+
+app.delete("/todos/:id", (req, res) => {
+  const idx = todos.findIndex((t) => t.id === parseInt(req.params.id, 10));
+  if (idx === -1) {
+    res.status(404).json({ error: "not found" });
+    return;
+  }
+  todos.splice(idx, 1);
+  res.status(204).send();
 });
 
 app.listen(PORT, "0.0.0.0", () => {
