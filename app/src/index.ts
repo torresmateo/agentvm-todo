@@ -35,12 +35,19 @@ app.get("/", (_req, res) => {
   <p>Served by agent: <strong>${AGENT_ID}</strong></p>
   <h2>Todos</h2>
   <ul>${todoHtml}</ul>
+  <p><a href="/stats">View stats</a></p>
 </body>
 </html>`);
 });
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", agent: AGENT_ID });
+});
+
+app.get("/stats", (_req, res) => {
+  const total = todos.length;
+  const done = todos.filter((t) => t.done).length;
+  res.json({ total, done, pending: total - done });
 });
 
 app.post("/todos", (req, res) => {
