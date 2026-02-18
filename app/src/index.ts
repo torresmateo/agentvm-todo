@@ -22,7 +22,7 @@ app.get("/", (_req, res) => {
     ? todos
         .map(
           (t) =>
-            `<li>${t.done ? "&#9745;" : "&#9744;"} <strong>${t.title}</strong> <small>(#${t.id})</small></li>`
+            `<li>${t.done ? "&#9745;" : "&#9744;"} <strong>${t.title}</strong> <small>(#${t.id})</small> <form method="POST" action="/todos/${t.id}/delete" style="display:inline"><button type="submit">Delete</button></form></li>`
         )
         .join("")
     : "<li>No todos yet. POST /todos to add one.</li>";
@@ -67,6 +67,23 @@ app.patch("/todos/:id", (req, res) => {
   if (req.body.title !== undefined) todo.title = req.body.title;
   if (req.body.done !== undefined) todo.done = req.body.done;
   res.json(todo);
+});
+
+app.delete("/todos/:id", (req, res) => {
+  const idx = todos.findIndex((t) => t.id === parseInt(req.params.id, 10));
+  if (idx === -1) {
+    res.status(404).json({ error: "not found" });
+    return;
+  }
+  todos.splice(idx, 1);
+  res.status(204).send();
+});
+
+// Browser forms only support GET/POST, so provide a POST alias for delete
+app.post("/todos/:id/delete", (req, res) => {
+  const idx = todos.findIndex((t) => t.id === parseInt(req.params.id, 10));
+  if (idx !== -1) todos.splice(idx, 1);
+  res.redirect("/");
 });
 
 app.listen(PORT, "0.0.0.0", () => {
